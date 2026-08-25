@@ -1,0 +1,34 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:           # permite rodar manualmente
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build APK with Buildozer
+        uses: addnab/docker-run-action@v3
+        with:
+          image: kivy/buildozer
+          options: -e BUILDOZER_ROOT_CHECK=0   # desativa verificação de root
+          run: |
+            # Instala dependências adicionais (se necessário)
+            # apt-get update && apt-get install -y ... (opcional)
+
+            # Build do APK
+            buildozer android debug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlgoFin-APK
+          path: bin/*.apk
